@@ -5,6 +5,21 @@ A banking simulation that demonstrates Go's concurrency model: goroutines, chann
 transactions try to touch at the same time, first showing how that corrupts the balance
 and then fixing it two different ways.
 
+Output :
+
+<img width="1187" height="812" alt="01Screenshot 2026-12-11 232852" src="https://github.com/user-attachments/assets/2ac542a5-59c4-4ed4-897c-fa345e360377" />
+
+<img width="1225" height="776" alt="02Screenshot 2026-12-11 232824" src="https://github.com/user-attachments/assets/eb5a8f72-ac8d-4d18-b1e3-7157da5a95fe" />
+
+<img width="1156" height="851" alt="03Screenshot 2026-12-11 232756" src="https://github.com/user-attachments/assets/1031ad61-0cdf-4864-887f-b4c7a5d81ed2" />
+
+<img width="1062" height="856" alt="04Screenshot 2026-12-11 232729" src="https://github.com/user-attachments/assets/218e89af-2df4-4425-9c5a-1d99e02ca85e" />
+
+<img width="717" height="902" alt="05Screenshot 2026-12-11 232658" src="https://github.com/user-attachments/assets/027c1d52-8880-4973-9680-e75fb7af879c" />
+
+<img width="1027" height="707" alt="06Screenshot 2026-12-11 232547" src="https://github.com/user-attachments/assets/b13a92de-87b8-4627-a677-8e0bda49ed69" />
+
+
 ## Repository contents
 
 ```
@@ -63,15 +78,11 @@ credited by the same amount, so the two sides always reconcile.
 
 ## Part 3 — Sequential baseline
 
-![Part 3 sequential](Screenshot/06_sequential_baseline.png)
-
 Starting from $1000, a $700 Phone Transfer is approved ($300 left) and the $500 ATM
 Withdrawal is then correctly declined. Nothing surprising here — this is the behaviour
 the concurrent versions have to reproduce.
 
 ## Part 4 — Goroutines with no synchronization (the race condition)
-
-![Part 4 race condition](Screenshot/01_race_condition.png)
 
 ```
 Final customer balance: $-200   (expected $300)
@@ -102,8 +113,6 @@ program is needlessly slow. Part 6 replaces it with a `WaitGroup`.
 
 ## Race detector
 
-![Race detector](Screenshot/05_race_detector.png)
-
 ```bash
 go run -race bank.go 4
 ```
@@ -115,7 +124,6 @@ and the program exits with status 66.
 
 ## Part 5 — Channels (double-entry ledger)
 
-![Part 5 channel results](Screenshot/03_channel_results.png)
 
 The goroutines never touch the balances at all. They send a `Transaction` onto
 `txChannel`, and a single `transactionProcessor` goroutine owns the ledger and applies
@@ -149,7 +157,6 @@ for on both sides.
 
 ## Part 6 — `sync.Mutex` + `sync.WaitGroup`
 
-![Part 6 mutex](Screenshot/02_mutex_correct.png)
 
 Same two transactions as Part 4, same 10 ms pause, but the critical section is locked:
 
@@ -177,8 +184,6 @@ and `go run -race` reports no races.
 guess from Part 4.
 
 ## Part 7 — Bonus: `deposit()` goroutine and a third transaction
-
-![Part 7 bonus](Screenshot/04_bonus_deposit_and_third_transaction.png)
 
 Four goroutines under the same mutex — Phone Transfer (−700), ATM Withdrawal (−500),
 Online Purchase (−200) and a Salary Deposit (+1500) through `deposit()`. Starting at
